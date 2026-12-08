@@ -1,55 +1,21 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SparkFinance.Server.Data;
 using SparkFinance.Server.Interface;
 using SparkFinance.Server.Services;
-using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
-
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Data Source=sparkfinance.db";
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(connectionString));
-builder.Services.AddScoped<TransactionService>();
-builder.Services.AddDbContext<WalletDbContext>(options => options.UseSqlite(connectionString));
-builder.Services.AddScoped<WalletService>();
-builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlite(connectionString));
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = builder.Configuration["AppSettings:Issuer"],
-            ValidateAudience= true,
-            ValidAudience= builder.Configuration["AppSettings:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["AppSettings:Token"]!)),
-            ValidateIssuerSigningKey= true,
-        };
-    });
-
-builder.Services.AddScoped<IAuthService, AuthService>();
-var app = builder.Build();
-
-app.UseDefaultFiles();
-app.MapStaticAssets();
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
-app.UseHttpsRedirection();
-app.UseAuthentication();
-app.UseAuthorization();
-app.MapControllers();
-app.MapFallbackToFile("/index.html");
-
-app.Run();
+var builder=WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();builder.Services.AddOpenApi();
+var connection=builder.Configuration.GetConnectionString("DefaultConnection")??"Data Source=sparkfinance.db";
+builder.Services.AddDbContext<AppDbContext>(o=>o.UseSqlite(connection));
+builder.Services.AddDbContext<WalletDbContext>(o=>o.UseSqlite(connection));
+builder.Services.AddDbContext<UserDbContext>(o=>o.UseSqlite(connection));
+builder.Services.AddScoped<TransactionService>();builder.Services.AddScoped<WalletService>();builder.Services.AddScoped<SavingsGoalService>();builder.Services.AddScoped<RecurringTransactionService>();builder.Services.AddScoped<AnalyticsService>();
+builder.Services.AddHostedService<RecurringTransactionProcessor>();
+var secret=builder.Configuration["AppSettings:Token"]??throw new InvalidOperationException("Configure AppSettings:Token.");
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>o.TokenValidationParameters=new TokenValidationParameters{ValidateIssuer=true,ValidIssuer=builder.Configuration["AppSettings:Issuer"],ValidateAudience=true,ValidAudience=builder.Configuration["AppSettings:Audience"],ValidateIssuerSigningKey=true,IssuerSigningKey=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),ValidateLifetime=true,RoleClaimType=System.Security.Claims.ClaimTypes.Role});
+builder.Services.AddAuthorization();builder.Services.AddScoped<IAuthService,AuthService>();
+var app=builder.Build();
+using(var scope=app.Services.CreateScope()){var cfg=scope.ServiceProvider.GetRequiredService<IConfiguration>();var adminName=cfg["Admin:UserName"];if(!string.IsNullOrWhiteSpace(adminName)){var users=scope.ServiceProvider.GetRequiredService<UserDbContext>();var admin=await users.Users.FirstOrDefaultAsync(u=>u.UserName==adminName);if(admin is not null&&admin.Role!="Admin"){admin.Role="Admin";admin.UpdatedAt=DateTime.UtcNow;await users.SaveChangesAsync();}}}
+app.UseDefaultFiles();app.MapStaticAssets();if(app.Environment.IsDevelopment())app.MapOpenApi();app.UseHttpsRedirection();app.UseAuthentication();app.UseAuthorization();app.MapControllers();app.MapFallbackToFile("/index.html");app.Run();
