@@ -19,7 +19,7 @@ namespace SparkFinance.Server.Services
 
             if (user is null)
             {
-                return "User does not exist in the current context, Please check lines 16-38 to rectify";
+                return null;
             }
             if (user.Email is null)
             {
@@ -40,7 +40,7 @@ namespace SparkFinance.Server.Services
         {
             if (await context.Users.AnyAsync(u=>u.UserName== request.UserName))
             {
-                throw new ArgumentException("Username already exists");
+                return null;
                
             }
             var user = new User();
@@ -48,6 +48,7 @@ namespace SparkFinance.Server.Services
             var hashedPassword = new PasswordHasher<User>()
                .HashPassword(user, request.Password);
             user.UserName = request.UserName;
+            user.Email = request.Email;
             user.PassWordHash = hashedPassword;
             context.Users.Add(user);
             await context.SaveChangesAsync();

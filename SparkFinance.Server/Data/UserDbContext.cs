@@ -6,5 +6,13 @@ namespace SparkFinance.Server.Data
     {
         public DbSet<User> Users { get; set; }
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Only the Users table belongs to this context for now.
+            modelBuilder.Entity<User>().Ignore(u => u.Wallets);
+            modelBuilder.Entity<User>().Ignore(u => u.Transactions);
+        }
     }
 }

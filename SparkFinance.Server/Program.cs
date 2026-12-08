@@ -4,7 +4,7 @@ using SparkFinance.Server.Data;
 using SparkFinance.Server.Interface;
 using SparkFinance.Server.Services;
 using System.Text;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlite(connectionString));
 
-/*builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -30,8 +30,8 @@ builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlite(connec
             ValidAudience= builder.Configuration["AppSettings:Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["AppSettings:Token"]!)),
             ValidateIssuerSigningKey= true,
-        }
-    }));*/
+        };
+    });
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 var app = builder.Build();
@@ -45,6 +45,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapFallbackToFile("/index.html");

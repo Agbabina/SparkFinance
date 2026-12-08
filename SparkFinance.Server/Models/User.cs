@@ -11,8 +11,8 @@
         public DateTime UpdatedAt;
         public ICollection<Wallet> Wallets { get; set; }
         public ICollection<Transaction> Transactions { get; set; }
-        public ICollection<Budget> Budgets { get; set; }
-        public ICollection<SavingGoal> { get; set; }
-        public ICollection<RecurringTransaction> recurringTransactions { get; set; }
+        // public ICollection<Budget> Budgets { get; set; }
+        // public ICollection<SavingGoal> { get; set; }
+        // public ICollection<RecurringTransaction> recurringTransactions { get; set; }
     }
 }

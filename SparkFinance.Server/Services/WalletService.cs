@@ -22,7 +22,6 @@ namespace SparkFinance.Server.Services
         public async Task<List<WalletResponseDto>> GetAllAsync(int userId)
         {
             var wallets= await context.Wallets
-                .Include(t => t.WalletType)
                 .AsNoTracking()
                 .OrderByDescending(t => t.CreatedAt)
                 .Where(t=> t.UserId == userId)
@@ -45,7 +44,9 @@ namespace SparkFinance.Server.Services
                 Name = createWalletDto.Name,
                 Balance = createWalletDto.Balance,
                 Currency = createWalletDto.Currency,
-                WalletType = createWalletDto.WalletType
+                WalletType = createWalletDto.WalletType,
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
             };
 
             
@@ -70,8 +71,23 @@ namespace SparkFinance.Server.Services
 
         public async Task<WalletResponseDto?> UpdateAsync(int id, UpdateWalletDto updateWalletDto, int userId)
         {
-            var wallet = await w
-        } 
+            var wallet = await context.Wallets
+                .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
+            if (wallet == null)
+            {
+                return null;
+            }
+            if (string.IsNullOrWhiteSpace(updateWalletDto.Name))
+            {
+                throw new ArgumentException("Wallet name is required");
+            }
+            wallet.Name = updateWalletDto.Name;
+            wallet.Balance = updateWalletDto.Balance;
+            wallet.Currency = updateWalletDto.Currency;
+            wallet.WalletType = updateWalletDto.WalletType;
+            await context.SaveChangesAsync();
+            return MapToDto(wallet);
+        }
         
 
             
