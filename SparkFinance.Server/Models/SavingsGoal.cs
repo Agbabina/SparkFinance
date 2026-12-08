@@ -1,0 +1,2 @@
+namespace SparkFinance.Server.Models;
+public class SavingsGoal { public int Id { get; set; } public string Title { get; set; } = string.Empty; public decimal TargetAmount { get; set; } public decimal CurrentAmount { get; set; } public string? Description { get; set; } public DateTime StartDate { get; set; } = DateTime.UtcNow; public DateTime TargetDate { get; set; } public bool IsCompleted { get; set; } public Guid UserId { get; set; } }
