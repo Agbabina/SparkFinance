@@ -1,0 +1,6 @@
+@SparkFinance.Server_HostAddress = http://localhost:5022
+
+GET {{SparkFinance.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

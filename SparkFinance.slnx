@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="sparkfinance.client/sparkfinance.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="SparkFinance.Server/SparkFinance.Server.csproj" />
+</Solution>

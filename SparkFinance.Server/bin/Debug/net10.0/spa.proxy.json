@@ -1,0 +1,10 @@
+{
+"SpaProxyServer": {
+"ServerUrl": "https://localhost:50460",
+"RedirectUrl": "",
+"LaunchCommand": "npm run dev",
+"WorkingDirectory": "C:\\Users\\user\\source\\repos\\SparkFinance\\SparkFinance.Server\\..\\sparkfinance.client",
+"MaxTimeoutInSeconds": "120",
+"KeepRunning": "false"
+}
+}
