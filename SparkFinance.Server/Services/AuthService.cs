@@ -48,7 +48,7 @@ namespace SparkFinance.Server.Services
             var hashedPassword = new PasswordHasher<User>()
                .HashPassword(user, request.Password);
             user.UserName = request.UserName;
-            user.Email = request.Email;
+            user.Email = request.Email ?? string.Empty;
             user.PassWordHash = hashedPassword;
             context.Users.Add(user);
             await context.SaveChangesAsync();

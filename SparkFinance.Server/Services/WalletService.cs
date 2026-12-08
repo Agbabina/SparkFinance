@@ -19,7 +19,7 @@ namespace SparkFinance.Server.Services
                 CreatedAt = Wallet.CreatedAt
             };
         }
-        public async Task<List<WalletResponseDto>> GetAllAsync(int userId)
+        public async Task<List<WalletResponseDto>> GetAllAsync(Guid userId)
         {
             var wallets= await context.Wallets
                 .AsNoTracking()
@@ -30,7 +30,7 @@ namespace SparkFinance.Server.Services
      
 
         }
-        public async Task<WalletResponseDto> CreateAsync(CreateWalletDto createWalletDto, int userId)
+        public async Task<WalletResponseDto> CreateAsync(CreateWalletDto createWalletDto, Guid userId)
         {
             if (createWalletDto == null) {
                 throw new ArgumentException("Invalid credentials or null Wallet");
@@ -55,21 +55,20 @@ namespace SparkFinance.Server.Services
             return MapToDto(wallet);
         }
 
-        public async Task<WalletResponseDto?> GetByIdAsync(int id, int userId)
+        public async Task<WalletResponseDto?> GetByIdAsync(int id, Guid userId)
         {
             var wallet = await context.Wallets
                 .AsNoTracking()
                 .FirstOrDefaultAsync(b => b.Id==id && b.UserId == userId);
             if (wallet == null)
             {
-                throw new ArgumentException("I do not know what you are trying to find, there is nothing here");
-
+                return null;
             }
             return MapToDto(wallet);
                 
         }
 
-        public async Task<WalletResponseDto?> UpdateAsync(int id, UpdateWalletDto updateWalletDto, int userId)
+        public async Task<WalletResponseDto?> UpdateAsync(int id, UpdateWalletDto updateWalletDto, Guid userId)
         {
             var wallet = await context.Wallets
                 .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);

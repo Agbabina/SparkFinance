@@ -9,7 +9,7 @@ namespace SparkFinance.Server.Models
         public decimal Balance { get; set; }
         public string Currency { get; set; } = string.Empty;
         public WalletType WalletType { get; set; }
-        public int UserId { get; set; }
+        public Guid UserId { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }
