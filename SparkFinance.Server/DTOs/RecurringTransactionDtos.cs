@@ -1,0 +1,5 @@
+using SparkFinance.Server.Models;
+namespace SparkFinance.Server.DTOs;
+public record CreateRecurringTransactionDto(string Title, decimal Amount, string? Description, TransactionType Type, RecurrenceFrequency Frequency, DateTime StartDate, DateTime? EndDate, Guid CategoryId, int WalletId);
+public record UpdateRecurringTransactionDto(string Title, decimal Amount, string? Description, TransactionType Type, RecurrenceFrequency Frequency, DateTime StartDate, DateTime? EndDate, bool IsActive, Guid CategoryId, int WalletId);
+public record RecurringTransactionResponseDto(int Id, string Title, decimal Amount, string? Description, TransactionType Type, RecurrenceFrequency Frequency, DateTime StartDate, DateTime NextOccurrence, DateTime? EndDate, bool IsActive, Guid CategoryId, int WalletId, DateTime CreatedAt);
