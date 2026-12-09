@@ -6,11 +6,13 @@ using SparkFinance.Server.Services;
 
 namespace SparkFinance.Server.Controllers;
 
+/// <summary>Manage the logged-in user's wallets.</summary>
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class WalletController(WalletService walletService) : ControllerBase
 {
+    /// <summary>The logged-in user's ID, read from the JWT.</summary>
     private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     // GET: api/wallet
@@ -63,6 +65,8 @@ public class WalletController(WalletService walletService) : ControllerBase
         }
         catch (ArgumentException ex)
         {
+            // Note: this one uses "Message" (capital M) while the other controllers use "message".
+            // Kept as-is so the frontend keeps working; worth unifying later.
             return BadRequest(new { Message = ex.Message });
         }
     }

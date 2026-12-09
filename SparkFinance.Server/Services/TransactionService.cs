@@ -4,26 +4,33 @@ using SparkFinance.Server.Models;
 
 namespace SparkFinance.Server.Services;
 
+/// <summary>
+/// CRUD for a user's income/expense transactions.
+/// Every query is limited to the given user, so one user can never see or change another's data.
+/// </summary>
 public class TransactionService(AppDbContext db)
 {
-    public Task<List<Transaction>> GetAllAsync(Guid userId, CancellationToken ct = default) =>
-        UserTransactions(userId)
+    /// <summary>All of the user's transactions (with category), newest first.</summary>
+    public async Task<List<Transaction>> GetAllAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        await db.Transactions
             .AsNoTracking()
             .Include(t => t.Category)
+            .Where(t => t.UserId == userId)
             .OrderByDescending(t => t.Date)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
-    public Task<Transaction?> GetByIdAsync(Guid id, Guid userId, CancellationToken ct = default) =>
-        UserTransactions(userId)
+    /// <summary>Returns one transaction, or null if it doesn't exist or belongs to another user.</summary>
+    public async Task<Transaction?> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken = default) =>
+        await db.Transactions
             .AsNoTracking()
             .Include(t => t.Category)
-            .FirstOrDefaultAsync(t => t.Id == id, ct);
+            .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId, cancellationToken);
 
-    public async Task<Transaction> CreateAsync(
-        CreateTransactionDto dto, Guid userId, CancellationToken ct = default)
+    /// <summary>Creates a transaction. Throws <see cref="ArgumentException"/> if the input is invalid.</summary>
+    public async Task<Transaction> CreateAsync(CreateTransactionDto dto, Guid userId, CancellationToken cancellationToken = default)
     {
-        Validate(dto.Title, dto.Amount);
-        var category = await GetCategoryAsync(dto.CategoryId, dto.Type, ct);
+        ValidateTransaction(dto.Title, dto.Amount);
+        var category = await GetMatchingCategoryAsync(dto.CategoryId, dto.Type, cancellationToken);
 
         var transaction = new Transaction
         {
@@ -37,21 +44,25 @@ public class TransactionService(AppDbContext db)
         };
 
         db.Add(transaction);
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(cancellationToken);
 
+        // Attach the category after saving so callers get the name back without another query.
         transaction.Category = category;
         return transaction;
     }
 
-    public async Task<Transaction?> UpdateAsync(
-        Guid id, UpdateTransactionDto dto, Guid userId, CancellationToken ct = default)
+    /// <summary>
+    /// Updates a transaction. Returns null if it isn't found.
+    /// Throws <see cref="ArgumentException"/> if the new values are invalid.
+    /// </summary>
+    public async Task<Transaction?> UpdateAsync(Guid id, UpdateTransactionDto dto, Guid userId, CancellationToken cancellationToken = default)
     {
-        var transaction = await FindAsync(id, userId, ct);
+        var transaction = await db.Transactions.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId, cancellationToken);
         if (transaction is null)
             return null;
 
-        Validate(dto.Title, dto.Amount);
-        var category = await GetCategoryAsync(dto.CategoryId, dto.Type, ct);
+        ValidateTransaction(dto.Title, dto.Amount);
+        var category = await GetMatchingCategoryAsync(dto.CategoryId, dto.Type, cancellationToken);
 
         transaction.Title = dto.Title.Trim();
         transaction.Amount = dto.Amount;
@@ -60,35 +71,36 @@ public class TransactionService(AppDbContext db)
         transaction.Description = dto.Description;
         transaction.CategoryId = dto.CategoryId;
 
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(cancellationToken);
 
         transaction.Category = category;
         return transaction;
     }
 
-    public async Task<bool> DeleteAsync(Guid id, Guid userId, CancellationToken ct = default)
+    /// <summary>Deletes a transaction. Returns false if it isn't found.</summary>
+    public async Task<bool> DeleteAsync(Guid id, Guid userId, CancellationToken cancellationToken = default)
     {
-        var transaction = await FindAsync(id, userId, ct);
+        var transaction = await db.Transactions.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId, cancellationToken);
         if (transaction is null)
             return false;
 
         db.Remove(transaction);
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(cancellationToken);
         return true;
     }
 
-    private IQueryable<Transaction> UserTransactions(Guid userId) =>
-        db.Transactions.Where(t => t.UserId == userId);
+    /// <summary>
+    /// Finds the category and checks that its type (Income/Expense) matches the transaction's type,
+    /// e.g. an Expense can't be filed under an Income category.
+    /// </summary>
+    private async Task<Category> GetMatchingCategoryAsync(Guid categoryId, TransactionType type, CancellationToken cancellationToken)
+    {
+        var category = await db.Categories.FirstOrDefaultAsync(c => c.Id == categoryId && c.Type == type, cancellationToken);
 
-    private Task<Transaction?> FindAsync(Guid id, Guid userId, CancellationToken ct) =>
-        UserTransactions(userId).FirstOrDefaultAsync(t => t.Id == id, ct);
+        return category ?? throw new ArgumentException("A matching category is required.");
+    }
 
-    private async Task<Category> GetCategoryAsync(
-        Guid categoryId, TransactionType type, CancellationToken ct) =>
-        await db.Categories.FirstOrDefaultAsync(c => c.Id == categoryId && c.Type == type, ct)
-        ?? throw new ArgumentException("A matching category is required.");
-
-    private static void Validate(string title, decimal amount)
+    private static void ValidateTransaction(string title, decimal amount)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("Title is required.");

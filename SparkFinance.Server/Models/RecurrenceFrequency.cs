@@ -1,2 +1,10 @@
 namespace SparkFinance.Server.Models;
-public enum RecurrenceFrequency { Daily, Weekly, Monthly, Yearly }
+
+/// <summary>How often a recurring transaction repeats.</summary>
+public enum RecurrenceFrequency
+{
+    Daily,
+    Weekly,
+    Monthly,
+    Yearly
+}
