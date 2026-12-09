@@ -6,7 +6,14 @@ public record CreateTransactionDto(
     TransactionType Type,
     DateOnly Date,
     string? Description,
-    Guid CategoryId);
+    Guid CategoryId)
+{
+    private DateOnly dateOnly;
+    private Guid id;
+    
+    
+
+}
 
 public record UpdateTransactionDto(
     string Title,

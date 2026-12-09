@@ -4,4 +4,5 @@
     <Deploy />
   </Project>
   <Project Path="SparkFinance.Server/SparkFinance.Server.csproj" />
+  <Project Path="SparkFinance.Tests/SparkFinance.Tests.csproj" />
 </Solution>
