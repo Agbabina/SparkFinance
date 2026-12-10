@@ -17,6 +17,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<BudgetService>();
+builder.Services.AddScoped<SavingsGoalService>();
 builder.Services.AddDbContext<WalletDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<WalletService>();
 builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlite(connectionString));

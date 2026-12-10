@@ -392,7 +392,7 @@ function LandingPage() {
                             onMouseMove={onMagnetMove}
                             onMouseLeave={onMagnetLeave}
                             className="hero-cta px-8 py-4 rounded-2xl text-white font-bold shadow-xl shadow-indigo-500/30"
-                            style={{ background: "linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899)" }}
+                            style={{ background: "var(--accent-gradient)" }}
                         >
                             Create your first transaction →
                         </button>
@@ -572,7 +572,7 @@ function LandingPage() {
                 <section className="max-w-6xl mx-auto px-6 pb-24">
                     <div
                         className="cta-card relative overflow-hidden rounded-[2.5rem] p-12 md:p-20 text-center text-white shadow-2xl shadow-indigo-300/50"
-                        style={{ background: "linear-gradient(135deg,#6366f1 0%,#8b5cf6 45%,#ec4899 100%)" }}
+                        style={{ background: "var(--accent-gradient)" }}
                     >
                         <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-white/20 blur-3xl" />
                         <div className="absolute -bottom-24 -right-10 w-80 h-80 rounded-full bg-amber-300/30 blur-3xl" />

@@ -48,6 +48,8 @@ function EdgeDockButton() {
         { scope: containerRef }
     );
 
+    // GSAP contextSafe scopes animation work to this component's lifecycle.
+    // eslint-disable-next-line react-hooks/refs
     const handlePrimaryClick = contextSafe(() => {
         if (busy.current || swapped.current) return;
         busy.current = true;
@@ -65,6 +67,7 @@ function EdgeDockButton() {
     });
 
     // Fade the whole dock screen out, then hand over to the landing page
+    // eslint-disable-next-line react-hooks/refs
     const handleSecondaryClick = contextSafe(() => {
         if (!swapped.current || busy.current) return;
         busy.current = true;
@@ -82,7 +85,8 @@ function EdgeDockButton() {
             <button
                 ref={primaryBtnRef}
                 onClick={handlePrimaryClick}
-                className="absolute px-8 py-4 rounded-xl bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-500/30 whitespace-nowrap will-change-transform"
+                className="absolute px-8 py-4 rounded-xl text-white font-bold shadow-lg whitespace-nowrap will-change-transform"
+                style={{ background: "var(--accent-gradient)" }}
             >
                 Create Transaction
             </button>

@@ -83,8 +83,8 @@ function LineFormedHeading({ text, lineRef }: { text: string; lineRef: React.Ref
                 aria-hidden
                 className="absolute left-0 right-0 -bottom-4 h-[4px] rounded-full"
                 style={{
-                    background: "linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899)",
-                    boxShadow: "0 0 18px rgba(139,92,246,0.55)",
+                    background: "var(--accent-gradient)",
+                    boxShadow: "0 0 18px color-mix(in srgb,var(--accent) 55%,transparent)",
                 }}
             />
         </h1>
@@ -112,6 +112,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
 
     // fresh form whenever you switch between login and signup
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setValues(EMPTY);
         setFieldErrors({});
         setServerError("");
@@ -195,11 +196,14 @@ export default function AuthPage({ mode }: { mode: Mode }) {
 
     /* ---------- interactions ---------- */
 
+    // GSAP contextSafe scopes animation work to this component's lifecycle.
+    // eslint-disable-next-line react-hooks/refs
     const shake = contextSafe(() => {
         gsap.fromTo(formRef.current, { x: 0 }, { keyframes: { x: [-12, 12, -9, 9, -4, 4, 0] }, duration: 0.5, ease: "none" });
     });
 
     // slide everything out, then swap login <-> signup
+    // eslint-disable-next-line react-hooks/refs
     const switchMode = contextSafe((e: React.MouseEvent) => {
         e.preventDefault();
         if (leaving.current || status !== "idle") return;
@@ -212,6 +216,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             .to([lineRef.current, ".auth-sub", ".auth-submit", ".auth-switch"], { opacity: 0, duration: 0.3 }, 0.1);
     });
 
+    // eslint-disable-next-line react-hooks/refs
     const playSuccessAndLeave = contextSafe(() => {
         gsap.timeline({ onComplete: () => navigate(redirectTo, { replace: true }) })
             .to(".auth-submit", { scale: 1.05, duration: 0.25, ease: "power2.out" })
@@ -360,7 +365,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                                     style={{
                                         background: status === "success"
                                             ? "linear-gradient(135deg,#10b981,#34d399)"
-                                            : "linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899)",
+                                            : "var(--accent-gradient)",
                                     }}
                                 >
                                     {status === "loading" && (
@@ -400,7 +405,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                 <div className="hidden lg:block p-4">
                     <div
                         className="auth-panel relative h-full min-h-[600px] rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center p-12 text-white"
-                        style={{ background: "linear-gradient(140deg,#6366f1 0%,#8b5cf6 45%,#ec4899 100%)" }}
+                        style={{ background: "var(--accent-gradient)" }}
                     >
                         <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-white/20 blur-3xl" />
                         <div className="absolute -bottom-28 -right-16 w-96 h-96 rounded-full bg-amber-300/30 blur-3xl" />
@@ -428,7 +433,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
                             <div className="panel-card absolute right-0 top-8 px-5 py-4 rounded-2xl bg-white shadow-2xl text-slate-900 w-44">
                                 <p className="text-xs text-slate-500">Savings goal</p>
                                 <div className="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden">
-                                    <div className="h-full w-[68%] rounded-full" style={{ background: "linear-gradient(90deg,#6366f1,#ec4899)" }} />
+                                    <div className="h-full w-[68%] rounded-full" style={{ background: "var(--accent-gradient)" }} />
                                 </div>
                                 <p className="mt-1.5 text-sm font-bold">68% there</p>
                             </div>

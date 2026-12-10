@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using SparkFinance.Server.Data;
 using SparkFinance.Server.Models;
+using SparkFinance.Server.DTOs;
 
 namespace SparkFinance.Server.Services
 {
@@ -9,11 +10,13 @@ namespace SparkFinance.Server.Services
     {
         // GET ALL
         public async Task<List<Transaction>> GetAllAsync(
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             return await _db.Transactions
                 .AsNoTracking()
                 .Include(t => t.Category)
+                .Where(t => t.UserId == userId)
                 .OrderByDescending(t => t.Date)
                 .ToListAsync(cancellationToken);
         }
@@ -21,25 +24,26 @@ namespace SparkFinance.Server.Services
         // GET BY ID
         public async Task<Transaction?> GetByIdAsync(
             Guid id,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             return await _db.Transactions
                 .AsNoTracking()
                 .Include(t => t.Category)
-                .FirstOrDefaultAsync(
-                    t => t.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId, cancellationToken);
         }
 
         // CREATE
         public async Task<Transaction> CreateAsync(
             CreateTransactionDto dto,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             ValidateTransaction(dto.Title, dto.Amount);
 
             var category = await _db.Categories
                 .FirstOrDefaultAsync(
-                    c => c.Id == dto.CategoryId,
+                    c => c.Id == dto.CategoryId && c.UserId == userId,
                     cancellationToken);
 
             if (category is null)
@@ -58,6 +62,7 @@ namespace SparkFinance.Server.Services
                 Type = dto.Type,
                 Date = dto.Date,
                 Description = dto.Description,
+                UserId = userId,
                 CategoryId = dto.CategoryId,
                 Category = category
             };
@@ -73,11 +78,12 @@ namespace SparkFinance.Server.Services
         public async Task<Transaction?> UpdateAsync(
             Guid id,
             UpdateTransactionDto dto,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             var transaction = await _db.Transactions
                 .FirstOrDefaultAsync(
-                    t => t.Id == id, cancellationToken);
+                    t => t.Id == id && t.UserId == userId, cancellationToken);
 
             if (transaction is null)
                 return null;
@@ -86,7 +92,7 @@ namespace SparkFinance.Server.Services
 
             var category = await _db.Categories
                 .FirstOrDefaultAsync(
-                    c => c.Id == dto.CategoryId,
+                    c => c.Id == dto.CategoryId && c.UserId == userId,
                     cancellationToken);
 
             if (category is null)
@@ -113,11 +119,12 @@ namespace SparkFinance.Server.Services
         public async Task<Transaction?> PatchDescriptionAsync(
             Guid id,
             UpdateTransactionDto dto,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             var transaction = await _db.Transactions
                 .FirstOrDefaultAsync(
-                    t => t.Id == id, cancellationToken);
+                    t => t.Id == id && t.UserId == userId, cancellationToken);
 
             if (transaction is null)
                 return null;
@@ -132,11 +139,12 @@ namespace SparkFinance.Server.Services
         // DELETE
         public async Task<bool> DeleteAsync(
             Guid id,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             var transaction = await _db.Transactions
                 .FirstOrDefaultAsync(
-                    t => t.Id == id, cancellationToken);
+                    t => t.Id == id && t.UserId == userId, cancellationToken);
 
             if (transaction is null)
                 return false;
@@ -146,6 +154,34 @@ namespace SparkFinance.Server.Services
             await _db.SaveChangesAsync(cancellationToken);
 
             return true;
+        }
+
+        public async Task<SummaryDto> GetSummaryAsync(Guid userId, int months, CancellationToken ct = default)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var startMonth = new DateOnly(today.Year, today.Month, 1).AddMonths(-(months - 1));
+            var transactions = await _db.Transactions.AsNoTracking()
+                .Include(t => t.Category)
+                .Where(t => t.UserId == userId && t.Date >= startMonth)
+                .ToListAsync(ct);
+
+            var income = transactions.Where(t => t.Type == TransactionType.Income).Sum(t => t.Amount);
+            var expenses = transactions.Where(t => t.Type == TransactionType.Expense).Sum(t => t.Amount);
+            var monthly = Enumerable.Range(0, months).Select(i =>
+            {
+                var month = startMonth.AddMonths(i);
+                var entries = transactions.Where(t => t.Date.Year == month.Year && t.Date.Month == month.Month).ToList();
+                return new MonthlySummaryDto(month.ToString("MMM yyyy"),
+                    entries.Where(t => t.Type == TransactionType.Income).Sum(t => t.Amount),
+                    entries.Where(t => t.Type == TransactionType.Expense).Sum(t => t.Amount));
+            }).ToList();
+            var byCategory = transactions.Where(t => t.Type == TransactionType.Expense)
+                .GroupBy(t => t.Category?.Name ?? "Uncategorized")
+                .Select(g => new CategorySummaryDto(g.Key, g.Sum(t => t.Amount)))
+                .OrderByDescending(x => x.Amount)
+                .ToList();
+
+            return new SummaryDto(income, expenses, income - expenses, monthly, byCategory);
         }
 
         // VALIDATION

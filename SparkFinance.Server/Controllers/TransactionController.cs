@@ -1,19 +1,24 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using SparkFinance.Server.Services;
 
 namespace SparkFinance.Server.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class TransactionController(TransactionService transactionService)
     : ControllerBase
 {
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
     // GET: api/transaction
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var transactions = await transactionService.GetAllAsync();
+        var transactions = await transactionService.GetAllAsync(UserId);
 
         return Ok(transactions);
     }
@@ -22,7 +27,7 @@ public class TransactionController(TransactionService transactionService)
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var transaction = await transactionService.GetByIdAsync(id);
+        var transaction = await transactionService.GetByIdAsync(id, UserId);
 
         if (transaction is null)
             return NotFound("Transaction cannot be found.");
@@ -38,7 +43,7 @@ public class TransactionController(TransactionService transactionService)
         try
         {
             var transaction = await transactionService.CreateAsync(
-                createTransactionDto);
+                createTransactionDto, UserId);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -60,7 +65,7 @@ public class TransactionController(TransactionService transactionService)
         try
         {
             var transaction = await transactionService.UpdateAsync(
-                id, updateTransactionDto);
+                id, updateTransactionDto, UserId);
 
             if (transaction is null)
                 return NotFound("Transaction not found.");
@@ -77,11 +82,19 @@ public class TransactionController(TransactionService transactionService)
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var deleted = await transactionService.DeleteAsync(id);
+        var deleted = await transactionService.DeleteAsync(id, UserId);
 
         if (!deleted)
             return NotFound("Transaction not found.");
 
         return NoContent();
+    }
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary([FromQuery] int months = 6)
+    {
+        if (months is < 1 or > 24)
+            return BadRequest(new { Message = "Months must be between 1 and 24." });
+        return Ok(await transactionService.GetSummaryAsync(UserId, months));
     }
 }

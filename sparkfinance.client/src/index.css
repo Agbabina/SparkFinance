@@ -1,7 +1,26 @@
 @import "tailwindcss";
 
-/* Keep global styles minimal so they don't override Tailwind classes.
-   (The Vite template's h1/h2/#root rules did, and squeezed every page to 1126px.) */
+:root {
+    --accent: #f97316;
+    --accent-dark: #ea580c;
+    --accent-soft: #ffedd5;
+    --accent-gradient: linear-gradient(135deg, #fb923c 0%, #f97316 52%, #ea580c 100%);
+    --card-bg: rgba(255, 255, 255, .88);
+    color-scheme: light;
+}
+
+:root[data-accent="purple"] {
+    --accent: #8b5cf6;
+    --accent-dark: #7c3aed;
+    --accent-soft: #ede9fe;
+    --accent-gradient: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 52%, #7c3aed 100%);
+}
+
+:root[data-mode="dark"] {
+    color-scheme: dark;
+    --accent-soft: #422006;
+    --card-bg: #1c1917;
+}
 
 html,
 body,
@@ -11,9 +30,54 @@ body,
 
 body {
     margin: 0;
-    background: #ffffff;
-    color: #0f172a;
+    background: #fffaf5;
+    color: #1c1917;
     font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 250ms ease, color 250ms ease;
+}
+
+:root[data-mode="dark"] body { background: #0c0a09; color: #f5f5f4; }
+:root[data-mode="dark"] .bg-white,
+:root[data-mode="dark"] .bg-white\/80,
+:root[data-mode="dark"] .bg-white\/85,
+:root[data-mode="dark"] .bg-white\/70 { background-color: #1c1917 !important; }
+:root[data-mode="dark"] .bg-slate-50,
+:root[data-mode="dark"] .bg-slate-100 { background-color: #292524 !important; }
+:root[data-mode="dark"] .bg-slate-900 { background-color: #0c0a09 !important; }
+:root[data-mode="dark"] .text-slate-900,
+:root[data-mode="dark"] .text-slate-800 { color: #fafaf9 !important; }
+:root[data-mode="dark"] .text-slate-700,
+:root[data-mode="dark"] .text-slate-600 { color: #e7e5e4 !important; }
+:root[data-mode="dark"] .text-slate-500,
+:root[data-mode="dark"] .text-slate-400 { color: #a8a29e !important; }
+:root[data-mode="dark"] .border-slate-100,
+:root[data-mode="dark"] .border-slate-200,
+:root[data-mode="dark"] .border-slate-300 { border-color: #44403c !important; }
+:root[data-mode="dark"] input,
+:root[data-mode="dark"] textarea,
+:root[data-mode="dark"] select { color: #fafaf9; }
+:root[data-mode="dark"] input::placeholder,
+:root[data-mode="dark"] textarea::placeholder { color: #78716c; }
+:root[data-mode="dark"] option { background: #1c1917; color: #fafaf9; }
+:root[data-mode="dark"] .shadow-slate-200\/60 { --tw-shadow-color: rgb(0 0 0 / 35%); }
+
+:root[data-accent] .text-indigo-600,
+:root[data-accent] .text-indigo-500,
+:root[data-accent] .text-indigo-700 { color: var(--accent) !important; }
+:root[data-accent] .bg-indigo-600,
+:root[data-accent] .bg-indigo-100 { background-color: var(--accent) !important; }
+:root[data-accent] .bg-indigo-50 { background-color: var(--accent-soft) !important; }
+:root[data-accent] .border-indigo-100 { border-color: var(--accent-soft) !important; }
+:root[data-accent] .hover\:text-indigo-600:hover { color: var(--accent) !important; }
+:root[data-accent] .hover\:bg-indigo-50:hover { background-color: var(--accent-soft) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
