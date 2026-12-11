@@ -194,6 +194,22 @@ export default function Dashboard() {
         { scope: rootRef, dependencies: [showForm] }
     );
 
+    // background blobs drift forever; errors shake in
+    useGSAP(
+        () => {
+            gsap.to(".blob", { x: 40, y: 30, duration: 7, repeat: -1, yoyo: true, ease: "sine.inOut", stagger: 1.5 });
+        },
+        { scope: rootRef }
+    );
+
+    useGSAP(
+        () => {
+            if (!error) return;
+            gsap.fromTo(".error-box", { x: -12 }, { x: 0, duration: 0.7, ease: "elastic.out(1, 0.3)" });
+        },
+        { scope: rootRef, dependencies: [error] }
+    );
+
     const onLogout = () => {
         gsap.to(rootRef.current, {
             opacity: 0,
@@ -272,8 +288,8 @@ export default function Dashboard() {
     return (
         <div ref={rootRef} className="relative min-h-screen bg-white text-slate-900 overflow-hidden text-left">
             <div className="fixed inset-0 pointer-events-none">
-                <div className="absolute -top-40 -right-32 w-[520px] h-[520px] rounded-full blur-3xl opacity-30" style={{ background: "#a5b4fc" }} />
-                <div className="absolute bottom-[-160px] -left-24 w-[460px] h-[460px] rounded-full blur-3xl opacity-25" style={{ background: "#f9a8d4" }} />
+                <div className="blob absolute -top-40 -right-32 w-[520px] h-[520px] rounded-full blur-3xl opacity-30" style={{ background: "#a5b4fc" }} />
+                <div className="blob absolute bottom-[-160px] -left-24 w-[460px] h-[460px] rounded-full blur-3xl opacity-25" style={{ background: "#f9a8d4" }} />
                 <div className="absolute inset-0 opacity-[0.3]" style={{ backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
             </div>
 
@@ -356,7 +372,7 @@ export default function Dashboard() {
                         </header>
 
                         {error && (
-                            <div role="alert" className="mt-6 px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+                            <div role="alert" className="error-box mt-6 px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
                                 {error}
                             </div>
                         )}

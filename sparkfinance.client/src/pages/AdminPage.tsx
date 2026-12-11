@@ -125,20 +125,30 @@ export default function AdminPage() {
         { scope: rootRef, dependencies: [data] }
     );
 
+    // header badge pops in, banner drops down, background blobs drift
+    useGSAP(
+        () => {
+            gsap.from(".admin-chip", { scale: 0, rotate: -25, duration: 0.7, ease: "back.out(2)", delay: 0.2 });
+            gsap.from(".demo-banner", { y: -24, opacity: 0, duration: 0.6, ease: "power3.out" });
+            gsap.to(".blob", { x: 40, y: 30, duration: 7, repeat: -1, yoyo: true, ease: "sine.inOut", stagger: 1.5 });
+        },
+        { scope: rootRef }
+    );
+
     if (!admin) return <Navigate to="/dashboard" replace />;
 
     return (
         <div ref={rootRef} className="relative min-h-screen bg-slate-50 text-slate-900 overflow-hidden text-left">
             <div className="fixed inset-0 pointer-events-none">
-                <div className="absolute -top-40 -right-32 w-[520px] h-[520px] rounded-full blur-3xl opacity-30" style={{ background: "#c4b5fd" }} />
-                <div className="absolute bottom-[-160px] -left-24 w-[460px] h-[460px] rounded-full blur-3xl opacity-25" style={{ background: "#fbcfe8" }} />
+                <div className="blob absolute -top-40 -right-32 w-[520px] h-[520px] rounded-full blur-3xl opacity-30" style={{ background: "#c4b5fd" }} />
+                <div className="blob absolute bottom-[-160px] -left-24 w-[460px] h-[460px] rounded-full blur-3xl opacity-25" style={{ background: "#fbcfe8" }} />
             </div>
 
             <div className="relative z-10 max-w-6xl mx-auto px-6 pb-20">
                 <nav className="mt-4 flex items-center justify-between px-5 py-3 rounded-2xl bg-white/75 backdrop-blur-xl border border-white shadow-lg shadow-slate-200/60">
                     <div className="flex items-center gap-3">
                         <Logo size={34} />
-                        <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+                        <span className="admin-chip flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
                             <ShieldCheck size={14} /> Admin
                         </span>
                     </div>
@@ -153,7 +163,7 @@ export default function AdminPage() {
                 </header>
 
                 {isDemo && (
-                    <div className="mt-6 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-800">
+                    <div className="demo-banner mt-6 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-800">
                         Showing demo data. {loadError || "The admin endpoint isn't available yet."}
                     </div>
                 )}
