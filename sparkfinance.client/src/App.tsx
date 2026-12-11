@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import EdgeDockButton from "./EdgeDockButton";
 import LandingPage from "./LandingPage";
 import AuthPage from "./pages/AuthPage";
+import AdminDashboard from "./pages/AdminDashboard";
 import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -17,6 +18,14 @@ function App() {
                 element={
                     <ProtectedRoute>
                         <Dashboard />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/admin"
+                element={
+                    <ProtectedRoute requiredRole="Admin">
+                        <AdminDashboard />
                     </ProtectedRoute>
                 }
             />

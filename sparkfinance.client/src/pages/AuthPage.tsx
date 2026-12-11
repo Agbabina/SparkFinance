@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Eye, EyeOff, Lock, Mail, User, ArrowRight } from "lucide-react";
 import Logo, { LogoMark } from "../components/Logo";
-import { ApiError, isAuthenticated, login, register } from "../lib/auth";
+import { ApiError, getCurrentUserRole, isAuthenticated, login, register } from "../lib/auth";
 
 gsap.registerPlugin(useGSAP);
 
@@ -94,7 +94,8 @@ function LineFormedHeading({ text, lineRef }: { text: string; lineRef: React.Ref
 export default function AuthPage({ mode }: { mode: Mode }) {
     const navigate = useNavigate();
     const location = useLocation();
-    const redirectTo = (location.state as { from?: string } | null)?.from ?? "/dashboard";
+    const redirectTo = (location.state as { from?: string } | null)?.from
+        ?? (getCurrentUserRole() === "Admin" ? "/admin" : "/dashboard");
 
     const rootRef = useRef<HTMLDivElement>(null);
     const formRef = useRef<HTMLFormElement>(null);
@@ -255,7 +256,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
 
     // already logged in? skip straight to the dashboard
     if (isAuthenticated() && status === "idle") {
-        return <Navigate to="/dashboard" replace />;
+        return <Navigate to={getCurrentUserRole() === "Admin" ? "/admin" : "/dashboard"} replace />;
     }
 
     return (

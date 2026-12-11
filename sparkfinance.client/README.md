@@ -1,5 +1,14 @@
 # React + TypeScript + Vite
 
+## Admin dashboard
+
+The admin dashboard is available at `/admin`. Admin accounts are provisioned by
+the server, not by a client-side role selector. Set both `AdminBootstrap__UserName`
+and `AdminBootstrap__Password` in the server's environment or secret store before
+starting the backend. The backend creates or updates that account as an admin on
+startup; do not put the password in source control or a `VITE_` variable. Regular
+registrations remain standard users.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

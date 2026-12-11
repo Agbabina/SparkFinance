@@ -13,6 +13,7 @@ namespace SparkFinance.Server.Data
             // Only the Users table belongs to this context for now.
             modelBuilder.Entity<User>().Ignore(u => u.Wallets);
             modelBuilder.Entity<User>().Ignore(u => u.Transactions);
+            modelBuilder.Entity<User>().Property(u => u.Role).HasDefaultValue("User");
         }
     }
 }

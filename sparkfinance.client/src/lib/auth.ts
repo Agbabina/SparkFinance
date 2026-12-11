@@ -84,6 +84,16 @@ export function getCurrentUserName(): string {
     return typeof name === "string" ? name : "";
 }
 
+export function getCurrentUserRole(): string {
+    const payload = decodeToken(getToken() ?? "");
+    if (!payload) return "";
+    const role =
+        payload["role"] ??
+        payload["roles"] ??
+        payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
+    return typeof role === "string" ? role : "";
+}
+
 /* ------------------------------ requests ------------------------------- */
 
 // Your controller returns BadRequest("text"), but [ApiController] validation

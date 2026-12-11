@@ -5,6 +5,8 @@ using SparkFinance.Server.Interface;
 using SparkFinance.Server.Services;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using SparkFinance.Server.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +39,46 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+    var adminUserName = configuration["AdminBootstrap:UserName"];
+    var adminPassword = configuration["AdminBootstrap:Password"];
+    var hasAdminUserName = !string.IsNullOrWhiteSpace(adminUserName);
+    var hasAdminPassword = !string.IsNullOrWhiteSpace(adminPassword);
+
+    if (hasAdminUserName != hasAdminPassword)
+    {
+        throw new InvalidOperationException(
+            "Configure both AdminBootstrap:UserName and AdminBootstrap:Password to provision the admin account.");
+    }
+
+    var userDb = scope.ServiceProvider.GetRequiredService<UserDbContext>();
+    await userDb.Database.MigrateAsync();
+    var walletDb = scope.ServiceProvider.GetRequiredService<WalletDbContext>();
+    await walletDb.Database.MigrateAsync();
+    var appDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await appDb.Database.MigrateAsync();
+
+    if (hasAdminUserName && hasAdminPassword)
+    {
+        var admin = await userDb.Users.SingleOrDefaultAsync(user => user.UserName == adminUserName);
+        if (admin is null)
+        {
+            admin = new User
+            {
+                UserName = adminUserName!,
+                Email = string.Empty
+            };
+            userDb.Users.Add(admin);
+        }
+
+        admin.Role = "Admin";
+        admin.PassWordHash = new PasswordHasher<User>().HashPassword(admin, adminPassword!);
+        await userDb.SaveChangesAsync();
+    }
+}
 
 app.UseDefaultFiles();
 app.MapStaticAssets();
