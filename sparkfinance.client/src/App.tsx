@@ -3,6 +3,7 @@ import EdgeDockButton from "./EdgeDockButton";
 import LandingPage from "./LandingPage";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
+import AdminPage from "./pages/AdminPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -20,7 +21,15 @@ function App() {
                     </ProtectedRoute>
                 }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route
+                path="/admin"
+                element={
+                    <ProtectedRoute>
+                        <AdminPage />
+                    </ProtectedRoute>
+                }
+            />
+            <Route path="*"element={<Navigate to="/" replace />} />
         </Routes>
     );
 }
