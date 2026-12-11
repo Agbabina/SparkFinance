@@ -58,6 +58,24 @@ function formatMoney(amount: number, currency: string) {
     }
 }
 
+// Counts a money amount up from 0 whenever it changes.
+function CountMoney({ value, currency }: { value: number; currency: string }) {
+    const [shown, setShown] = useState(0);
+    useEffect(() => {
+        const state = { v: 0 };
+        const tween = gsap.to(state, {
+            v: value,
+            duration: 1.2,
+            ease: "power2.out",
+            onUpdate: () => setShown(state.v),
+        });
+        return () => {
+            tween.kill();
+        };
+    }, [value]);
+    return <>{formatMoney(shown, currency)}</>;
+}
+
 function greeting() {
     const h = new Date().getHours();
     if (h < 12) return "Good morning";
@@ -334,7 +352,7 @@ export default function Dashboard() {
                                 </span>
                                 .
                             </h1>
-                            <p className="dash-sub mt-3 text-lg text-slate-500">Here's where your money stands today.</p>
+                            <p className="dash-sub mt-3 text-lg text-slate-500">Here's where your money stands today. Let's keep it growing. ✨</p>
                         </header>
 
                         {error && (
@@ -358,7 +376,7 @@ export default function Dashboard() {
                                 ) : (
                                     <div className="relative mt-2 flex flex-wrap gap-x-8 gap-y-2">
                                         {Object.entries(totals).map(([cur, amt]) => (
-                                            <p key={cur} className="text-4xl md:text-5xl font-black">{formatMoney(amt, cur)}</p>
+                                            <p key={cur} className="text-4xl md:text-5xl font-black"><CountMoney value={amt} currency={cur} /></p>
                                         ))}
                                     </div>
                                 )}
