@@ -8,6 +8,17 @@ import Logo from "./components/Logo";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const BRAND = "SparkFinance";
+const THEMES = [
+    { id: "orange", label: "Orange", color: "#ea580c" },
+    { id: "blue", label: "Blue", color: "#2563eb" },
+    { id: "green", label: "Green", color: "#059669" },
+] as const;
+type Theme = (typeof THEMES)[number]["id"];
+
+function getInitialTheme(): Theme {
+    const storedTheme = window.localStorage.getItem("sparkfinance-theme");
+    return THEMES.find(({ id }) => id === storedTheme)?.id ?? "orange";
+}
 
 /* ------------------------------------------------------------------ */
 /*  Small helpers                                                      */
@@ -17,26 +28,20 @@ const BRAND = "SparkFinance";
 // Words stay together so lines never break mid-word.
 function FallingText({ text, colorful = false }: { text: string; colorful?: boolean }) {
     const words = text.split(" ");
-    const total = text.replace(/ /g, "").length;
-    let index = 0;
 
     return (
         <span aria-label={text}>
             {words.map((word, wi) => (
                 <React.Fragment key={wi}>
                     <span className="inline-block whitespace-nowrap" aria-hidden>
-                        {word.split("").map((ch, ci) => {
-                            const hue = 245 - (index++ / total) * 100; // indigo -> pink -> orange
-                            return (
-                                <span
-                                    key={ci}
-                                    className="fall-letter inline-block will-change-transform"
-                                    style={colorful ? { color: `hsl(${hue}, 85%, 58%)` } : undefined}
-                                >
-                                    {ch}
-                                </span>
-                            );
-                        })}
+                        {word.split("").map((ch, ci) => (
+                            <span
+                                key={ci}
+                                className={`fall-letter inline-block will-change-transform${colorful ? " theme-gradient-text" : ""}`}
+                            >
+                                {ch}
+                            </span>
+                        ))}
                     </span>
                     {wi < words.length - 1 && " "}
                 </React.Fragment>
@@ -80,9 +85,9 @@ function Typewriter({ words, startDelay = 0 }: { words: string[]; startDelay?: n
     }, [words, startDelay]);
 
     return (
-        <span className="font-semibold text-indigo-600">
+        <span className="font-semibold theme-accent-text">
             {text}
-            <span className="tw-caret inline-block w-[3px] h-[1em] -mb-[0.15em] ml-1 bg-indigo-600 rounded" />
+            <span className="tw-caret theme-caret inline-block w-[3px] h-[1em] -mb-[0.15em] ml-1 rounded" />
         </span>
     );
 }
@@ -130,10 +135,16 @@ function LandingPage() {
     const navigate = useNavigate();
     const rootRef = useRef<HTMLDivElement>(null);
     const spotlightRef = useRef<HTMLDivElement>(null);
+    const [theme, setTheme] = useState<Theme>(getInitialTheme);
+
+    useEffect(() => {
+        window.localStorage.setItem("sparkfinance-theme", theme);
+    }, [theme]);
 
     useGSAP(
         () => {
             window.scrollTo(0, 0);
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
             /* ---------- living background ---------- */
             gsap.utils.toArray<HTMLElement>(".blob").forEach((blob) => {
@@ -284,6 +295,7 @@ function LandingPage() {
 
     // 3D tilt on cards
     const onCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const card = e.currentTarget;
         const r = card.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width - 0.5;
@@ -291,11 +303,13 @@ function LandingPage() {
         gsap.to(card, { rotationY: px * 14, rotationX: -py * 14, y: -8, duration: 0.5, ease: "power2.out" });
     };
     const onCardLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         gsap.to(e.currentTarget, { rotationY: 0, rotationX: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.5)" });
     };
 
     // magnetic buttons
     const onMagnetMove = (e: React.MouseEvent<HTMLElement>) => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const el = e.currentTarget;
         const r = el.getBoundingClientRect();
         gsap.to(el, {
@@ -306,11 +320,12 @@ function LandingPage() {
         });
     };
     const onMagnetLeave = (e: React.MouseEvent<HTMLElement>) => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         gsap.to(e.currentTarget, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)" });
     };
 
     return (
-        <div ref={rootRef} className="relative min-h-screen bg-white text-slate-900 overflow-x-hidden">
+        <div ref={rootRef} data-theme={theme} className="landing-page relative min-h-screen text-slate-900 overflow-x-hidden">
             <style>{`
                 @keyframes tw-blink { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
                 .tw-caret { animation: tw-blink 1s infinite; }
@@ -318,10 +333,10 @@ function LandingPage() {
 
             {/* ================= LIVING BACKGROUND ================= */}
             <div className="fixed inset-0 -z-0 pointer-events-none overflow-hidden">
-                <div className="blob absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full blur-3xl opacity-40" style={{ background: "#a5b4fc" }} />
-                <div className="blob absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full blur-3xl opacity-35" style={{ background: "#f9a8d4" }} />
-                <div className="blob absolute bottom-0 left-1/4 w-[460px] h-[460px] rounded-full blur-3xl opacity-30" style={{ background: "#6ee7b7" }} />
-                <div className="blob absolute top-10 left-1/2 w-[360px] h-[360px] rounded-full blur-3xl opacity-25" style={{ background: "#fcd34d" }} />
+                <div className="blob absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full blur-3xl opacity-40" style={{ background: "var(--blob-one)" }} />
+                <div className="blob absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full blur-3xl opacity-35" style={{ background: "var(--blob-two)" }} />
+                <div className="blob absolute bottom-0 left-1/4 w-[460px] h-[460px] rounded-full blur-3xl opacity-30" style={{ background: "var(--blob-three)" }} />
+                <div className="blob absolute top-10 left-1/2 w-[360px] h-[360px] rounded-full blur-3xl opacity-25" style={{ background: "var(--blob-four)" }} />
                 <div
                     className="absolute inset-0 opacity-[0.35]"
                     style={{
@@ -332,7 +347,7 @@ function LandingPage() {
                 <div
                     ref={spotlightRef}
                     className="absolute top-0 left-0 w-[600px] h-[600px] rounded-full"
-                    style={{ background: "radial-gradient(circle, rgba(99,102,241,0.12), transparent 60%)" }}
+                    style={{ background: "radial-gradient(circle, var(--spotlight-color), transparent 60%)" }}
                 />
             </div>
 
@@ -346,14 +361,30 @@ function LandingPage() {
                         <a href="#love" className="hover:text-indigo-600 transition-colors">Reviews</a>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Link to="/login" className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigo-600 transition-colors">
+                        <div className="theme-picker" role="group" aria-label="Choose color theme">
+                            {THEMES.map(({ id, label, color }) => (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    aria-label={`${label} theme`}
+                                    aria-pressed={theme === id}
+                                    onClick={() => setTheme(id)}
+                                    className="theme-option"
+                                    title={`${label} theme`}
+                                >
+                                    <span className="theme-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
+                                    <span className="theme-option-label">{label}</span>
+                                </button>
+                            ))}
+                        </div>
+                        <Link to="/login" className="hidden sm:inline-flex px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigo-600 transition-colors">
                             Log in
                         </Link>
                         <button
                             onClick={() => navigate("/signup")}
                             onMouseMove={onMagnetMove}
                             onMouseLeave={onMagnetLeave}
-                            className="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold"
+                            className="px-5 py-2 rounded-xl theme-button text-white text-sm font-semibold"
                         >
                             Get started
                         </button>
@@ -391,8 +422,7 @@ function LandingPage() {
                             onClick={() => navigate("/signup")}
                             onMouseMove={onMagnetMove}
                             onMouseLeave={onMagnetLeave}
-                            className="hero-cta px-8 py-4 rounded-2xl text-white font-bold shadow-xl shadow-indigo-500/30"
-                            style={{ background: "linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899)" }}
+                            className="hero-cta theme-button px-8 py-4 rounded-2xl text-white font-bold shadow-xl"
                         >
                             Create your first transaction →
                         </button>
@@ -412,9 +442,9 @@ function LandingPage() {
                             <p className="text-xs text-slate-500">Savings goal</p>
                             <p className="font-bold text-emerald-600">+12.4% this month</p>
                         </div>
-                        <div className="float-chip absolute -right-4 md:-right-10 top-1/3 z-20 px-4 py-3 rounded-2xl bg-white shadow-xl shadow-pink-200/60 border border-pink-100 text-left">
+                        <div className="float-chip absolute -right-4 md:-right-10 top-1/3 z-20 px-4 py-3 rounded-2xl bg-white shadow-xl border theme-accent-border text-left">
                             <p className="text-xs text-slate-500">Budget left</p>
-                            <p className="font-bold text-pink-600">68% · on track</p>
+                            <p className="font-bold theme-accent-text">68% · on track</p>
                         </div>
                         <div className="float-chip absolute left-1/3 -bottom-6 z-20 px-4 py-3 rounded-2xl bg-slate-900 text-white shadow-xl">
                             <p className="text-sm font-semibold">✓ Transaction saved</p>
@@ -441,7 +471,7 @@ function LandingPage() {
                                             className="mock-bar flex-1 rounded-t-lg"
                                             style={{
                                                 height: `${h}%`,
-                                                background: `linear-gradient(to top, hsl(${245 - i * 9},85%,62%), hsl(${265 - i * 9},90%,72%))`,
+                                                                background: "var(--theme-gradient)",
                                             }}
                                         />
                                     ))}
@@ -522,11 +552,11 @@ function LandingPage() {
                 {/* ================= HOW IT WORKS ================= */}
                 <section id="how" className="max-w-6xl mx-auto px-6 pb-32">
                     <h2 className="slide-in text-4xl md:text-6xl font-black tracking-tight text-center" data-from="right">
-                        Three steps to <span style={{ color: "#ec4899" }}>calm</span>.
+                        Three steps to <span className="theme-accent-text">calm</span>.
                     </h2>
                     <div className="steps relative mt-16 grid md:grid-cols-3 gap-8">
                         <div className="hidden md:block absolute top-10 left-[16%] right-[16%] h-1 rounded-full bg-slate-100">
-                            <div className="steps-line h-full rounded-full" style={{ background: "linear-gradient(90deg,#6366f1,#ec4899,#f59e0b)" }} />
+                            <div className="steps-line h-full rounded-full" style={{ background: "var(--theme-gradient)" }} />
                         </div>
                         {STEPS.map((s) => (
                             <div key={s.n} className="step relative text-center">
@@ -543,7 +573,7 @@ function LandingPage() {
                 {/* ================= TESTIMONIALS ================= */}
                 <section id="love" className="pb-32 overflow-hidden">
                     <h2 className="slide-in max-w-6xl mx-auto px-6 text-4xl md:text-6xl font-black tracking-tight" data-from="left">
-                        People are <span className="text-emerald-500">kind of</span> obsessed.
+                        People are <span className="theme-accent-text">kind of</span> obsessed.
                     </h2>
                     {["marquee-left", "marquee-right"].map((dir, row) => (
                         <div key={dir} className="mt-8 flex">
@@ -571,8 +601,7 @@ function LandingPage() {
                 {/* ================= CTA ================= */}
                 <section className="max-w-6xl mx-auto px-6 pb-24">
                     <div
-                        className="cta-card relative overflow-hidden rounded-[2.5rem] p-12 md:p-20 text-center text-white shadow-2xl shadow-indigo-300/50"
-                        style={{ background: "linear-gradient(135deg,#6366f1 0%,#8b5cf6 45%,#ec4899 100%)" }}
+                        className="cta-card theme-cta relative overflow-hidden rounded-[2.5rem] p-12 md:p-20 text-center text-white shadow-2xl"
                     >
                         <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-white/20 blur-3xl" />
                         <div className="absolute -bottom-24 -right-10 w-80 h-80 rounded-full bg-amber-300/30 blur-3xl" />
@@ -584,7 +613,7 @@ function LandingPage() {
                             onClick={() => navigate("/signup")}
                             onMouseMove={onMagnetMove}
                             onMouseLeave={onMagnetLeave}
-                            className="relative mt-10 px-10 py-5 rounded-2xl bg-white text-indigo-700 font-black text-lg shadow-xl"
+                            className="relative mt-10 px-10 py-5 rounded-2xl bg-white theme-cta-text font-black text-lg shadow-xl"
                         >
                             Create Transaction →
                         </button>

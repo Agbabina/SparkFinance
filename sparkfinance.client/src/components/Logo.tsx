@@ -16,9 +16,9 @@ export function LogoMark({ size = 40, className }: { size?: number; className?: 
         <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} aria-hidden>
             <defs>
                 <linearGradient id={`bg-${id}`} x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stopColor="#6366F1" />
-                    <stop offset="0.55" stopColor="#8B5CF6" />
-                    <stop offset="1" stopColor="#EC4899" />
+                    <stop offset="0" stopColor="var(--accent, #f97316)" />
+                    <stop offset="0.55" stopColor="var(--accent-strong, #c2410c)" />
+                    <stop offset="1" stopColor="var(--accent, #f97316)" />
                 </linearGradient>
                 <linearGradient id={`shine-${id}`} x1="32" y1="0" x2="32" y2="34" gradientUnits="userSpaceOnUse">
                     <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.35" />
@@ -57,7 +57,7 @@ export default function Logo({ size = 36, showWordmark = true, light = false, cl
                     <span className={light ? "text-white" : "text-slate-900"}>Spark</span>
                     <span
                         className={light ? "text-white/80" : "bg-clip-text text-transparent"}
-                        style={light ? undefined : { backgroundImage: "linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899)" }}
+                        style={light ? undefined : { backgroundImage: "var(--theme-gradient, linear-gradient(90deg,#f97316,#ea580c,#f59e0b))" }}
                     >
                         Finance
                     </span>
