@@ -36,6 +36,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+// CORS: which websites may call this API from a browser. Only needed when the
+// frontend is on a different address (VITE_API_URL). Set them in configuration:
+//   Cors__AllowedOrigins__0=https://your-frontend.example
+var allowedOrigins = (builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+    .Select(origin => origin.TrimEnd('/'))
+    .ToArray();
+builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
+    policy.WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -47,6 +58,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("Frontend"); // must come before authentication
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
