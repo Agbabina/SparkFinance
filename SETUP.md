@@ -1,39 +1,54 @@
-# SparkFinance update
+# SparkFinance setup
 
-Do steps 1 and 2 before merging or deploying.
+The server now uses Postgres (Neon).
 
-## 1. Database (required)
-The new backend code needs new tables. In SparkFinance.Server
+## 1. Secrets (your computer)
+Visual Studio: right-click SparkFinance.Server > Manage User Secrets.
+
+    {
+      "ConnectionStrings": {
+        "DefaultConnection": "Host=<pooler host>;Database=neondb;Username=neondb_owner;Password=<password>;SSL Mode=Require",
+        "DirectConnection": "Host=<direct host>;Database=neondb;Username=neondb_owner;Password=<password>;SSL Mode=Require"
+      },
+      "AppSettings": { "Token": "<new random key, 64+ characters>" }
+    }
+
+The strings must start with `Host=`, not `postgresql://` (in Neon's Connect
+window, choose .NET). The direct host is the one without `-pooler`.
+
+A new key, in PowerShell:
+
+    $b = New-Object byte[] 64
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+    [Convert]::ToBase64String($b)
+
+## 2. Create the tables
+In the SparkFinance.Server folder
 (if `dotnet ef` is missing: `dotnet tool install --global dotnet-ef`):
 
-    dotnet ef migrations add UserData --context AppDbContext
-    dotnet ef migrations add ActivityLog --context UserDbContext -o Migrations/Users
+    dotnet ef migrations add InitialApp --context AppDbContext
+    dotnet ef migrations add InitialUsers --context UserDbContext -o Migrations/Users
+    dotnet ef migrations add InitialWallets --context WalletDbContext -o Migrations/Wallets
     dotnet ef database update --context AppDbContext
     dotnet ef database update --context UserDbContext
     dotnet ef database update --context WalletDbContext
 
-Transactions saved before this have no owner, so they will not show.
+Then commit the new Migrations folder. Data in the old SQLite file is not copied.
 
-## 2. Commit the migrations
-Commit the files that `migrations add` created.
+## 3. Deploy
+Render (backend, Docker) environment variables:
 
-## Deployed frontend
-- On the frontend host: `VITE_API_URL=https://your-backend-address`, then rebuild.
-- On the backend host: `Cors__AllowedOrigins__0=https://your-frontend-address`.
+    ConnectionStrings__DefaultConnection   the pooler string
+    AppSettings__Token                     your new key
+    Cors__AllowedOrigins__0                https://your-frontend-address
 
-Locally you need neither: Vite forwards /api to the backend.
+Vercel (frontend): root directory `sparkfinance.client`, and
+`VITE_API_URL=https://your-backend-address`, then redeploy.
+
+Locally you need neither of the last two: Vite forwards /api to the backend.
 
 ## Admin account
 Register "Agbabina" yourself before anyone else can.
-
-## Signing key (do this before going live)
-Your key is public on GitHub. Make a new long random one (64+ characters):
-
-    dotnet user-secrets init
-    dotnet user-secrets set "AppSettings:Token" "<new key>"
-
-On your host, set the environment variable AppSettings__Token.
-Then delete the old value from appsettings.json.
 
 ## Typing entries
     spent 4500 on lunch yesterday
