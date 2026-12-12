@@ -107,17 +107,28 @@ async function readError(res: Response): Promise<string> {
     return text;
 }
 
-async function post(path: string, body: unknown): Promise<Response> {
+// every call to the backend goes through here
+async function send(path: string, init: RequestInit): Promise<Response> {
     let res: Response;
     try {
-        res = await fetch(`${API_BASE}${path}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-        });
+        res = await fetch(`${API_BASE}${path}`, init);
     } catch {
-        throw new ApiError("Can't reach the server. Is SparkFinance.Server running?", 0);
+        // also what a blocked CORS request looks like
+        throw new ApiError("Can't reach the server. Check that the API is running and allows this site.", 0);
     }
+    // a static host answers unknown /api paths with the app's own HTML page
+    if (res.headers.get("content-type")?.includes("text/html")) {
+        throw new ApiError("The API wasn't found. Set VITE_API_URL to your backend's address and rebuild.", res.status);
+    }
+    return res;
+}
+
+async function post(path: string, body: unknown): Promise<Response> {
+    const res = await send(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+    });
     if (!res.ok) throw new ApiError(await readError(res), res.status);
     return res;
 }
@@ -140,19 +151,14 @@ export async function register(userName: string, email: string, password: string
 /** fetch() with the Bearer token attached. Logs out on 401. */
 export async function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     const token = getToken();
-    let res: Response;
-    try {
-        res = await fetch(`${API_BASE}${path}`, {
-            ...init,
-            headers: {
-                "Content-Type": "application/json",
-                ...(init.headers ?? {}),
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-        });
-    } catch {
-        throw new ApiError("Can't reach the server. Is SparkFinance.Server running?", 0);
-    }
+    const res = await send(path, {
+        ...init,
+        headers: {
+            "Content-Type": "application/json",
+            ...(init.headers ?? {}),
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+    });
     if (res.status === 401) {
         logout();
         throw new ApiError("Your session has expired. Please log in again.", 401);

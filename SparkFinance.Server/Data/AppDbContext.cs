@@ -10,13 +10,22 @@ public class AppDbContext : DbContext
 
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Budget> Budgets => Set<Budget>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Budget>(entity =>
+        {
+            entity.Property(b => b.Limit).HasPrecision(18, 2);
+            entity.HasIndex(b => new { b.UserId, b.CategoryId }).IsUnique();
+        });
+
         modelBuilder.Entity<Transaction>(entity =>
         {
+            entity.HasIndex(t => t.UserId);
+
             entity.Property(t => t.Amount)
                   .HasPrecision(18, 2);
 

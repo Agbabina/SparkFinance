@@ -82,7 +82,7 @@ function EdgeDockButton() {
             <button
                 ref={primaryBtnRef}
                 onClick={handlePrimaryClick}
-                className="absolute px-8 py-4 rounded-xl bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-500/30 whitespace-nowrap will-change-transform"
+                className="absolute px-8 py-4 rounded-xl bg-[var(--accent)] text-white font-bold shadow-lg shadow-black/15 whitespace-nowrap will-change-transform"
             >
                 Create Transaction
             </button>
@@ -90,7 +90,7 @@ function EdgeDockButton() {
             <button
                 ref={secondaryBtnRef}
                 onClick={handleSecondaryClick}
-                className="absolute px-8 py-4 rounded-xl bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-500/30 whitespace-nowrap will-change-transform"
+                className="absolute px-8 py-4 rounded-xl bg-[var(--accent-strong)] text-white font-bold shadow-lg shadow-black/15 whitespace-nowrap will-change-transform"
             >
                 View Landing Page
             </button>
