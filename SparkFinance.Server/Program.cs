@@ -11,16 +11,22 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Data Source=sparkfinance.db";
+// Postgres. The value lives in User Secrets on your computer and in environment
+// variables on the host, never in appsettings.json.
+// `dotnet ef` uses DirectConnection (Neon's non-pooled address) when it is set.
+var connectionString =
+    (EF.IsDesignTime ? builder.Configuration.GetConnectionString("DirectConnection") : null)
+    ?? builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not set. See SETUP.md.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(connectionString));
+    options.UseNpgsql(connectionString));
 builder.Services.AddScoped<TransactionService>();
-builder.Services.AddDbContext<WalletDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<WalletDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<WalletService>();
 builder.Services.AddScoped<ActivityLogger>();
-builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<UserDbContext>(options => options.UseNpgsql(connectionString));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
