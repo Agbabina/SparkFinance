@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SparkFinance.Server.Data;
 using SparkFinance.Server.DTOs;
@@ -6,6 +7,7 @@ using SparkFinance.Server.Models;
 
 namespace SparkFinance.Server.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class CategoryController(AppDbContext db) : ControllerBase

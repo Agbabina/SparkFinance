@@ -9,7 +9,7 @@ namespace SparkFinance.Server.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class WalletController(WalletService walletService) : ControllerBase
+public class WalletController(WalletService walletService, ActivityLogger log) : ControllerBase
 {
     private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -39,6 +39,7 @@ public class WalletController(WalletService walletService) : ControllerBase
         try
         {
             var wallet = await walletService.CreateAsync(dto, UserId);
+            await log.LogAsync(User, "Created wallet");
 
             return CreatedAtAction(nameof(GetById), new { id = wallet.Id }, wallet);
         }

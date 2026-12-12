@@ -19,6 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddDbContext<WalletDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<WalletService>();
+builder.Services.AddScoped<ActivityLogger>();
 builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlite(connectionString));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
