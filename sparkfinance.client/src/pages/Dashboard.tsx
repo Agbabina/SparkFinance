@@ -2,25 +2,29 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, LayoutDashboard, LogOut, Menu, PiggyBank, ShieldCheck, Trash2, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, LayoutDashboard, LogOut, Menu, PiggyBank, Target, Wallet as WalletIcon, ShieldCheck, Trash2, X } from "lucide-react";
 import Logo from "../components/Logo";
 import ThemeSwitch from "../components/ThemeSwitch";
 import QuickEntry from "../components/QuickEntry";
 import Analytics, { Budgets } from "../components/Analytics";
 import Segmented from "../components/Segmented";
+import SavingsGoals from "../components/SavingsGoals";
+import SafeToSpend from "../components/SafeToSpend";
 import { ApiError, authFetch, getCurrentUserName, logout } from "../lib/auth";
 import { isAdmin } from "../lib/admin";
 import { INCOME, WALLET_KINDS, money, type Budget, type Category, type Transaction, type Wallet } from "../lib/finance";
 
 gsap.registerPlugin(useGSAP);
 
-type View = "overview" | "transactions" | "budgets";
+type View = "overview" | "transactions" | "budgets" | "goals" | "spend";
 type Data = { wallets: Wallet[]; transactions: Transaction[]; categories: Category[]; budgets: Budget[] };
 
 const NAV = [
     { key: "overview" as View, label: "Overview", icon: LayoutDashboard },
     { key: "transactions" as View, label: "Transactions", icon: ArrowLeftRight },
     { key: "budgets" as View, label: "Budgets", icon: PiggyBank },
+    { key: "goals" as View, label: "Goals", icon: Target },
+    { key: "spend" as View, label: "Spend", icon: WalletIcon },
 ];
 
 function greeting() {
@@ -149,7 +153,7 @@ export default function Dashboard() {
     );
 
     const currency = data?.wallets[0]?.currency ?? "NGN";
-    const title = view === "overview" ? `${greeting()}, ${userName || "friend"}.` : view === "budgets" ? "Budgets" : "Your transactions";
+    const title = view === "overview" ? `${greeting()}, ${userName || "friend"}.` : view === "budgets" ? "Budgets" : view === "goals" ? "Savings goals" : view === "spend" ? "Safe to spend" : "Your transactions";
     const item = "side-item flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold cursor-pointer transition-colors";
 
     return (
@@ -258,6 +262,10 @@ export default function Dashboard() {
                         <QuickEntry categories={data.categories} currency={currency} onSaved={load} onError={onError} />
                         <History items={data.transactions} currency={currency} onDelete={(id) => void change(`/api/transaction/${id}`, { method: "DELETE" })} />
                     </div>
+                ) : view === "goals" ? (
+                    <SavingsGoals currency={currency} onError={onError} />
+                ) : view === "spend" ? (
+                    <SafeToSpend currency={currency} onError={onError} />
                 ) : (
                     <Budgets
                         budgets={data.budgets}
@@ -268,7 +276,7 @@ export default function Dashboard() {
                 )}
             </div>
 
-            <nav aria-label="Screens" className="lg:hidden fixed bottom-3 inset-x-3 z-20 grid grid-cols-3 p-1.5 rounded-2xl bg-[var(--sf-surface)]/90 backdrop-blur-xl border border-[var(--sf-line)] shadow-2xl">
+            <nav aria-label="Screens" className="lg:hidden fixed bottom-3 inset-x-3 z-20 grid grid-cols-5 p-1.5 rounded-2xl bg-[var(--sf-surface)]/90 backdrop-blur-xl border border-[var(--sf-line)] shadow-2xl">
                 {NAV.map(({ key, label, icon: Icon }) => (
                     <button
                         key={key}
