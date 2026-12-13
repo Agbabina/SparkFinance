@@ -78,7 +78,7 @@ export default function SafeToSpend({ currency, onError, onPaid }: {
                         ] as const).map(([label, value]) => (
                             <div key={label} className="flex justify-between gap-3">
                                 <dt className="text-[var(--sf-muted)]">{label}</dt>
-                                <dd className="font-bold">{money(value, summary.currency)}</dd>
+                                <dd className="font-bold whitespace-nowrap">{money(value, summary.currency)}</dd>
                             </div>
                         ))}
                     </dl>
