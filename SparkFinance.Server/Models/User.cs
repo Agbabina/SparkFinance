@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace SparkFinance.Server.Models
 {
@@ -16,7 +16,5 @@ namespace SparkFinance.Server.Models
 
         public ICollection<Wallet> Wallets { get; set; } = new List<Wallet>();
         public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
-        public ICollection<Budget> Budgets { get; set; } = new List<Budget>();
-        public ICollection<SafeToSpend> SafeToSpends { get; set; } = new List<SafeToSpend>();
     }
 }

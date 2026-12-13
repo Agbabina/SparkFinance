@@ -1,4 +1,4 @@
-﻿
+
 namespace SparkFinance.Server.DTOs
 {
     public class CreateSafeToSpendDto
@@ -21,5 +21,16 @@ namespace SparkFinance.Server.DTOs
         public string Merchant { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public DateOnly Date { get; set; }
+        public bool IsPaid { get; set; }
     }
+
+    // Safe = Balance - BillsDue - SetAside. A negative value means money is short.
+    public record SafeToSpendSummaryDto(
+        string Currency,
+        decimal Balance,
+        decimal BillsDue,
+        decimal SetAside,
+        decimal SafeToSpend,
+        decimal PerDay,
+        DateOnly Until);
 }

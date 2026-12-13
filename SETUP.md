@@ -61,3 +61,12 @@ Register "Agbabina" yourself before anyone else can.
 - Estimated balance = wallet starting balances + all income - all expenses.
 - If your tests call TransactionService, GetAllAsync, GetByIdAsync, CreateAsync,
   UpdateAsync and DeleteAsync now take a user id.
+
+## Safe to spend
+    balance (wallet starting balances + income - expenses)
+  - unpaid bills due within 30 days (overdue ones included)
+  - money already saved towards goals
+  = safe to spend
+
+"Pay" on a bill marks it paid and records the expense. If a goal's money sits in a
+wallet you haven't added to SparkFinance, it is still subtracted.

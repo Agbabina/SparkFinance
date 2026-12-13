@@ -265,7 +265,7 @@ export default function Dashboard() {
                 ) : view === "goals" ? (
                     <SavingsGoals currency={currency} onError={onError} />
                 ) : view === "spend" ? (
-                    <SafeToSpend currency={currency} onError={onError} />
+                    <SafeToSpend currency={currency} onError={onError} onPaid={load} />
                 ) : (
                     <Budgets
                         budgets={data.budgets}

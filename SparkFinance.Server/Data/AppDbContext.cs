@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SparkFinance.Server.Models;
 
 namespace SparkFinance.Server.Data;
@@ -17,6 +17,22 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<SafeToSpend>(entity =>
+        {
+            entity.HasIndex(b => b.UserId);
+            entity.Property(b => b.Merchant).HasMaxLength(100);
+            entity.Property(b => b.Amount).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<SavingsGoal>(entity =>
+        {
+            entity.HasIndex(g => g.UserId);
+            entity.Property(g => g.Name).HasMaxLength(100);
+            entity.Property(g => g.Description).HasMaxLength(500);
+            entity.Property(g => g.CurrentAmount).HasPrecision(18, 2);
+            entity.Property(g => g.TargetAmount).HasPrecision(18, 2);
+        });
 
         modelBuilder.Entity<Budget>(entity =>
         {
