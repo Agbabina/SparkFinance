@@ -21,7 +21,9 @@ namespace SparkFinance.Server.Controllers
         [HttpPost("register")]
         public async Task<ActionResult<User>> Register(UserDto request)
         {
+            if (string.IsNullOrWhiteSpace(request.UserName)) return BadRequest("Username is required");
             if (string.IsNullOrWhiteSpace(request.Email)) return BadRequest("Email is required");
+            if (request.Password.Length < 6) return BadRequest("Use a password of at least 6 characters");
             var user = await authService.RegisterAsync(request);
             if (user is null) return BadRequest("Username already exists");
             return Ok(user);

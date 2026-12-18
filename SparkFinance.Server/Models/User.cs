@@ -1,21 +1,20 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace SparkFinance.Server.Models
 {
     public class User
     {
-        public Guid Id { get; set; } 
+        public Guid Id { get; set; }
         public string UserName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
 
         [JsonIgnore]
         public string PassWordHash { get; set; } = string.Empty;
+
         public DateTime CreatedAt;
         public DateTime UpdatedAt;
-        public ICollection<Wallet> Wallets { get; set; }
-        public ICollection<Transaction> Transactions { get; set; }
-        // public ICollection<Budget> Budgets { get; set; }
-        // public ICollection<SavingGoal> { get; set; }
-        // public ICollection<RecurringTransaction> recurringTransactions { get; set; }
+
+        public ICollection<Wallet> Wallets { get; set; } = new List<Wallet>();
+        public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
     }
 }

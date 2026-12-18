@@ -11,7 +11,7 @@ using System.Text;
 
 namespace SparkFinance.Server.Services
 {
-    public class AuthService(UserDbContext context, IConfiguration configuration) : IAuthService
+    public class AuthService(UserDbContext context, IConfiguration configuration, ActivityLogger log) : IAuthService
     {
         public async Task<string?> LoginAsync(UserDto request)
         {
@@ -32,13 +32,17 @@ namespace SparkFinance.Server.Services
                 return null;
             }
             string token = CreateToken(user);
+            await log.LogAsync(user.Id, user.UserName, "Login");
             return token;
 
         }
 
         public async Task<User?> RegisterAsync(UserDto request)
         {
-            if (await context.Users.AnyAsync(u=>u.UserName== request.UserName))
+            // Names differing only by capitals count as the same, so nobody can
+            // register "agbabina" and pass the admin check.
+            var name = request.UserName.Trim();
+            if (await context.Users.AnyAsync(u => u.UserName.ToLower() == name.ToLower()))
             {
                 return null;
                
@@ -47,11 +51,12 @@ namespace SparkFinance.Server.Services
 
             var hashedPassword = new PasswordHasher<User>()
                .HashPassword(user, request.Password);
-            user.UserName = request.UserName;
+            user.UserName = name;
             user.Email = request.Email ?? string.Empty;
             user.PassWordHash = hashedPassword;
             context.Users.Add(user);
             await context.SaveChangesAsync();
+            await log.LogAsync(user.Id, user.UserName, "Signed up");
             return user;
         }
         private string CreateToken(User user)

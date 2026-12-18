@@ -4,22 +4,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Link, useNavigate } from "react-router-dom";
 import Logo from "./components/Logo";
+import { ACCENTS, ACCENT_IDS, setTheme, useTheme } from "./lib/theme";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const BRAND = "SparkFinance";
-const THEMES = [
-    { id: "orange", label: "Orange", color: "#ea580c" },
-    { id: "blue", label: "Blue", color: "#2563eb" },
-    { id: "green", label: "Green", color: "#059669" },
-] as const;
-type Theme = (typeof THEMES)[number]["id"];
-
-function getInitialTheme(): Theme {
-    const storedTheme = window.localStorage.getItem("sparkfinance-theme");
-    return THEMES.find(({ id }) => id === storedTheme)?.id ?? "orange";
-}
-
 /* ------------------------------------------------------------------ */
 /*  Small helpers                                                      */
 /* ------------------------------------------------------------------ */
@@ -97,12 +86,12 @@ function Typewriter({ words, startDelay = 0 }: { words: string[]; startDelay?: n
 /* ------------------------------------------------------------------ */
 
 const FEATURES = [
-    { icon: "⚡", title: "Instant transactions", text: "Log a payment in two taps. It lands in the right category before you've put your phone down.", color: "#6366f1" },
-    { icon: "📊", title: "Clarity, not clutter", text: "Clean charts that tell you where your money went this week, without needing a finance degree to read them.", color: "#ec4899" },
-    { icon: "🎯", title: "Goals that move", text: "Set a target, watch it fill up. Small wins add up, and we make sure you see every one of them.", color: "#10b981" },
-    { icon: "🔔", title: "Gentle nudges", text: "A quiet heads-up before a bill is due or a budget runs thin. Helpful, never naggy.", color: "#f59e0b" },
-    { icon: "🔒", title: "Private by design", text: "Your numbers are yours. Encrypted, never sold, and exportable whenever you want them.", color: "#06b6d4" },
-    { icon: "🌍", title: "Everywhere you are", text: "Phone, laptop, tablet. Start a budget on one and finish it on another, perfectly in sync.", color: "#8b5cf6" },
+    { icon: "⚡", title: "Instant transactions", text: "Log a payment in two taps. It lands in the right category before you've put your phone down.", color: "var(--accent)" },
+    { icon: "📊", title: "Clarity, not clutter", text: "Clean charts that tell you where your money went this week, without needing a finance degree to read them.", color: "var(--accent)" },
+    { icon: "🎯", title: "Goals that move", text: "Set a target, watch it fill up. Small wins add up, and we make sure you see every one of them.", color: "var(--accent)" },
+    { icon: "🔔", title: "Gentle nudges", text: "A quiet heads-up before a bill is due or a budget runs thin. Helpful, never naggy.", color: "var(--accent)" },
+    { icon: "🔒", title: "Private by design", text: "Your numbers are yours. Encrypted, never sold, and exportable whenever you want them.", color: "var(--accent)" },
+    { icon: "🌍", title: "Everywhere you are", text: "Phone, laptop, tablet. Start a budget on one and finish it on another, perfectly in sync.", color: "var(--accent)" },
 ];
 
 const STEPS = [
@@ -135,11 +124,7 @@ function LandingPage() {
     const navigate = useNavigate();
     const rootRef = useRef<HTMLDivElement>(null);
     const spotlightRef = useRef<HTMLDivElement>(null);
-    const [theme, setTheme] = useState<Theme>(getInitialTheme);
-
-    useEffect(() => {
-        window.localStorage.setItem("sparkfinance-theme", theme);
-    }, [theme]);
+    const { accent: theme } = useTheme(); // shared with the rest of the app
 
     useGSAP(
         () => {
@@ -362,20 +347,23 @@ function LandingPage() {
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="theme-picker" role="group" aria-label="Choose color theme">
-                            {THEMES.map(({ id, label, color }) => (
+                            {ACCENT_IDS.map((id) => {
+                                const { label, main: color } = ACCENTS[id];
+                                return (
                                 <button
                                     key={id}
                                     type="button"
                                     aria-label={`${label} theme`}
                                     aria-pressed={theme === id}
-                                    onClick={() => setTheme(id)}
+                                    onClick={() => setTheme({ accent: id })}
                                     className="theme-option"
                                     title={`${label} theme`}
                                 >
                                     <span className="theme-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
                                     <span className="theme-option-label">{label}</span>
                                 </button>
-                            ))}
+                                );
+                            })}
                         </div>
                         <Link to="/login" className="hidden sm:inline-flex px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-indigo-600 transition-colors">
                             Log in
@@ -394,7 +382,7 @@ function LandingPage() {
                 {/* ================= HERO ================= */}
                 <section className="max-w-6xl mx-auto px-6 pt-20 pb-28 text-center">
                     <div className="hero-badge inline-flex items-center gap-2 px-4 py-1.5 mb-8 rounded-full bg-white/80 border border-indigo-100 shadow-sm text-sm font-medium text-indigo-700">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
                         Your money, finally making sense
                     </div>
 
@@ -438,9 +426,9 @@ function LandingPage() {
 
                     {/* dashboard mockup */}
                     <div className="relative mt-20 max-w-4xl mx-auto">
-                        <div className="float-chip absolute -left-4 md:-left-12 top-10 z-20 px-4 py-3 rounded-2xl bg-white shadow-xl shadow-emerald-200/60 border border-emerald-100 text-left">
+                        <div className="float-chip absolute -left-4 md:-left-12 top-10 z-20 px-4 py-3 rounded-2xl bg-white shadow-xl shadow-black/5 border theme-accent-border text-left">
                             <p className="text-xs text-slate-500">Savings goal</p>
-                            <p className="font-bold text-emerald-600">+12.4% this month</p>
+                            <p className="font-bold theme-accent-text">+12.4% this month</p>
                         </div>
                         <div className="float-chip absolute -right-4 md:-right-10 top-1/3 z-20 px-4 py-3 rounded-2xl bg-white shadow-xl border theme-accent-border text-left">
                             <p className="text-xs text-slate-500">Budget left</p>
@@ -450,16 +438,16 @@ function LandingPage() {
                             <p className="text-sm font-semibold">✓ Transaction saved</p>
                         </div>
 
-                        <div className="hero-mockup rounded-3xl bg-white/90 backdrop-blur border border-white shadow-2xl shadow-indigo-200/50 p-6 md:p-8 text-left">
+                        <div className="hero-mockup rounded-3xl bg-white/90 backdrop-blur border border-white shadow-2xl shadow-black/10 p-6 md:p-8 text-left">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-sm text-slate-500">Total balance</p>
                                     <p className="text-3xl md:text-4xl font-black">$24,580.40</p>
                                 </div>
                                 <div className="flex gap-1.5">
-                                    <span className="w-3 h-3 rounded-full bg-rose-400" />
-                                    <span className="w-3 h-3 rounded-full bg-amber-400" />
-                                    <span className="w-3 h-3 rounded-full bg-emerald-400" />
+                                    <span className="w-3 h-3 rounded-full bg-[var(--accent)]" />
+                                    <span className="w-3 h-3 rounded-full bg-[var(--accent)]/60" />
+                                    <span className="w-3 h-3 rounded-full bg-[var(--accent)]/30" />
                                 </div>
                             </div>
 
@@ -478,17 +466,17 @@ function LandingPage() {
                                 </div>
                                 <div className="md:col-span-2 space-y-3">
                                     {[
-                                        { name: "Groceries", amt: "-$84.20", c: "bg-emerald-100 text-emerald-700", i: "🛒" },
-                                        { name: "Salary", amt: "+$3,200.00", c: "bg-indigo-100 text-indigo-700", i: "💼" },
-                                        { name: "Coffee", amt: "-$4.50", c: "bg-amber-100 text-amber-700", i: "☕" },
-                                        { name: "Gym", amt: "-$30.00", c: "bg-pink-100 text-pink-700", i: "🏋️" },
+                                        { name: "Groceries", amt: "-$84.20", c: "bg-[var(--accent-soft)] text-[var(--accent-strong)]", i: "🛒" },
+                                        { name: "Salary", amt: "+$3,200.00", c: "bg-[var(--accent-soft)] text-[var(--accent-strong)]", i: "💼" },
+                                        { name: "Coffee", amt: "-$4.50", c: "bg-[var(--accent-soft)] text-[var(--accent-strong)]", i: "☕" },
+                                        { name: "Gym", amt: "-$30.00", c: "bg-[var(--accent-soft)] text-[var(--accent-strong)]", i: "🏋️" },
                                     ].map((t) => (
                                         <div key={t.name} className="mock-row flex items-center justify-between p-3 rounded-xl bg-slate-50">
                                             <div className="flex items-center gap-3">
                                                 <span className={`w-9 h-9 grid place-items-center rounded-lg ${t.c}`}>{t.i}</span>
                                                 <span className="font-medium text-sm">{t.name}</span>
                                             </div>
-                                            <span className={`text-sm font-bold ${t.amt.startsWith("+") ? "text-emerald-600" : "text-slate-700"}`}>{t.amt}</span>
+                                            <span className={`text-sm font-bold ${t.amt.startsWith("+") ? "text-[var(--accent)]" : "text-slate-700"}`}>{t.amt}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -537,7 +525,7 @@ function LandingPage() {
                                 />
                                 <div
                                     className="w-14 h-14 grid place-items-center rounded-2xl text-2xl shadow-lg"
-                                    style={{ background: `${f.color}1a`, boxShadow: `0 10px 30px -10px ${f.color}` }}
+                                    style={{ background: "var(--accent-soft)", boxShadow: `0 10px 30px -10px ${f.color}` }}
                                 >
                                     {f.icon}
                                 </div>
@@ -560,7 +548,7 @@ function LandingPage() {
                         </div>
                         {STEPS.map((s) => (
                             <div key={s.n} className="step relative text-center">
-                                <div className="mx-auto w-20 h-20 grid place-items-center rounded-3xl bg-white border border-slate-100 shadow-xl shadow-indigo-100 text-2xl font-black text-indigo-600">
+                                <div className="mx-auto w-20 h-20 grid place-items-center rounded-3xl bg-white border border-slate-100 shadow-xl shadow-black/5 text-2xl font-black text-indigo-600">
                                     {s.n}
                                 </div>
                                 <h3 className="mt-6 text-xl font-bold">{s.title}</h3>
@@ -580,7 +568,7 @@ function LandingPage() {
                             <div className={`${dir} flex gap-5 pr-5 shrink-0`}>
                                 {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
                                     <div key={i} className="w-80 shrink-0 p-6 rounded-3xl bg-white/85 backdrop-blur border border-white shadow-lg shadow-slate-200/50">
-                                        <p className="text-amber-400">★★★★★</p>
+                                        <p className="text-[var(--accent)]">★★★★★</p>
                                         <p className="mt-3 text-slate-700 leading-relaxed">“{t.text}”</p>
                                         <div className="mt-4 flex items-center gap-3">
                                             <span
@@ -604,7 +592,7 @@ function LandingPage() {
                         className="cta-card theme-cta relative overflow-hidden rounded-[2.5rem] p-12 md:p-20 text-center text-white shadow-2xl"
                     >
                         <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-white/20 blur-3xl" />
-                        <div className="absolute -bottom-24 -right-10 w-80 h-80 rounded-full bg-amber-300/30 blur-3xl" />
+                        <div className="absolute -bottom-24 -right-10 w-80 h-80 rounded-full bg-white/25 blur-3xl" />
                         <h2 className="relative text-4xl md:text-6xl font-black tracking-tight">Your future self says thanks.</h2>
                         <p className="relative mt-5 text-lg md:text-xl text-white/85 max-w-2xl mx-auto">
                             It takes two seconds to log a transaction and a lifetime to appreciate the habit. Start today.

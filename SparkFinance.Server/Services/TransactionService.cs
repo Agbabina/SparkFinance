@@ -9,11 +9,13 @@ namespace SparkFinance.Server.Services
     {
         // GET ALL
         public async Task<List<Transaction>> GetAllAsync(
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             return await _db.Transactions
                 .AsNoTracking()
                 .Include(t => t.Category)
+                .Where(t => t.UserId == userId)
                 .OrderByDescending(t => t.Date)
                 .ToListAsync(cancellationToken);
         }
@@ -21,18 +23,20 @@ namespace SparkFinance.Server.Services
         // GET BY ID
         public async Task<Transaction?> GetByIdAsync(
             Guid id,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             return await _db.Transactions
                 .AsNoTracking()
                 .Include(t => t.Category)
                 .FirstOrDefaultAsync(
-                    t => t.Id == id, cancellationToken);
+                    t => t.Id == id && t.UserId == userId, cancellationToken);
         }
 
         // CREATE
         public async Task<Transaction> CreateAsync(
             CreateTransactionDto dto,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             ValidateTransaction(dto.Title, dto.Amount);
@@ -53,6 +57,7 @@ namespace SparkFinance.Server.Services
             var transaction = new Transaction
             {
                 Id = Guid.NewGuid(),
+                UserId = userId,
                 Title = dto.Title.Trim(),
                 Amount = dto.Amount,
                 Type = dto.Type,
@@ -73,11 +78,12 @@ namespace SparkFinance.Server.Services
         public async Task<Transaction?> UpdateAsync(
             Guid id,
             UpdateTransactionDto dto,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             var transaction = await _db.Transactions
                 .FirstOrDefaultAsync(
-                    t => t.Id == id, cancellationToken);
+                    t => t.Id == id && t.UserId == userId, cancellationToken);
 
             if (transaction is null)
                 return null;
@@ -113,11 +119,12 @@ namespace SparkFinance.Server.Services
         public async Task<Transaction?> PatchDescriptionAsync(
             Guid id,
             UpdateTransactionDto dto,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             var transaction = await _db.Transactions
                 .FirstOrDefaultAsync(
-                    t => t.Id == id, cancellationToken);
+                    t => t.Id == id && t.UserId == userId, cancellationToken);
 
             if (transaction is null)
                 return null;
@@ -132,11 +139,12 @@ namespace SparkFinance.Server.Services
         // DELETE
         public async Task<bool> DeleteAsync(
             Guid id,
+            Guid userId,
             CancellationToken cancellationToken = default)
         {
             var transaction = await _db.Transactions
                 .FirstOrDefaultAsync(
-                    t => t.Id == id, cancellationToken);
+                    t => t.Id == id && t.UserId == userId, cancellationToken);
 
             if (transaction is null)
                 return false;

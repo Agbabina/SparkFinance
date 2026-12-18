@@ -1,19 +1,24 @@
 ﻿
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SparkFinance.Server.Services;
 
 namespace SparkFinance.Server.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class TransactionController(TransactionService transactionService)
+public class TransactionController(TransactionService transactionService, ActivityLogger log)
     : ControllerBase
 {
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
     // GET: api/transaction
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var transactions = await transactionService.GetAllAsync();
+        var transactions = await transactionService.GetAllAsync(UserId);
 
         return Ok(transactions);
     }
@@ -22,7 +27,7 @@ public class TransactionController(TransactionService transactionService)
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var transaction = await transactionService.GetByIdAsync(id);
+        var transaction = await transactionService.GetByIdAsync(id, UserId);
 
         if (transaction is null)
             return NotFound("Transaction cannot be found.");
@@ -38,7 +43,9 @@ public class TransactionController(TransactionService transactionService)
         try
         {
             var transaction = await transactionService.CreateAsync(
-                createTransactionDto);
+                createTransactionDto, UserId);
+
+            await log.LogAsync(User, "Created transaction");
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -60,11 +67,12 @@ public class TransactionController(TransactionService transactionService)
         try
         {
             var transaction = await transactionService.UpdateAsync(
-                id, updateTransactionDto);
+                id, updateTransactionDto, UserId);
 
             if (transaction is null)
                 return NotFound("Transaction not found.");
 
+            await log.LogAsync(User, "Updated transaction");
             return Ok(transaction);
         }
         catch (ArgumentException ex)
@@ -77,11 +85,12 @@ public class TransactionController(TransactionService transactionService)
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var deleted = await transactionService.DeleteAsync(id);
+        var deleted = await transactionService.DeleteAsync(id, UserId);
 
         if (!deleted)
             return NotFound("Transaction not found.");
 
+        await log.LogAsync(User, "Deleted transaction");
         return NoContent();
     }
 }
